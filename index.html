@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zentro Groceries</title>
+    <link rel="stylesheet" href="input.css">
+</head>
+<body>
+
+    <header>
+        <ul>
+            <li onclick="showCategories()" style="cursor:pointer;">zentro</li>
+            <li class="second"><input type="text" id="searchInput" placeholder="Search fruits, coldrink, facial kit, chips..." onkeyup="searchItem()"></li>
+        </ul>
+    </header>
+
+    <div class="backdrop" id="backdrop" onclick="closeAllPopups()"></div>
+    <div class="center-hover-card" id="centerHoverCard"></div>
+
+    <section class="hero-banner-section">
+        <div class="banner-slider" id="bannerSlider"></div>
+    </section>
+
+    <section class="grocery-showcase">
+        <div class="section-top-bar">
+            <button class="back-cat-btn" id="backCatBtn" onclick="showCategories()" style="display:none;">⬅ Back to Categories</button>
+            <h2 id="sectionHeading">🏠 <span class="gradient-text">Groceries home</span></h2>
+        </div>
+        <div class="products-grid" id="productsGrid"></div>
+    </section>
+
+    <div class="floating-bag" id="floatingBag" onclick="toggleCartDrawer()">
+        <span>🛍️</span>
+        <span class="bag-badge" id="bagCount">0</span>
+    </div>
+
+    <div class="cart-drawer" id="cartDrawer">
+        <div class="cart-header">
+            <h3>🛍️ Your Zentro Bag</h3>
+            <button class="close-cart" onclick="toggleCartDrawer()">✕</button>
+        </div>
+        <div class="cart-items-list" id="cartItemsList"><p class="empty-msg">your zentro bag is currently empty!</p></div>
+        <div class="cart-footer">
+            <div class="total-row"><span>Total Bill:</span><span class="total-amount" id="cartTotal">₹0</span></div>
+            <button class="checkout-btn" onclick="openAddressForm()">Proceed to Pay</button>
+        </div>
+    </div>
+
+    <div class="search-modal" id="searchModal">
+        <div class="search-modal-content">
+            <button class="close-modal" onclick="closeSearchModal()">✕</button>
+            <span class="delivery-badge" id="modalTime">⚡ 10 MINS</span>
+            <h2 id="modalTitle" class="gradient-text">Product</h2>
+            <div id="modalVisual" style="margin: 15px 0;"></div>
+            <p id="modalWeight" style="color:#666;"></p>
+            <div class="modal-footer">
+                <span class="modal-price" id="modalPrice">₹0</span>
+                <button class="add-btn" id="modalAddBtn">ADD TO CART</button>
+            </div>
+        </div>
+    </div>
+
+        <!-- --- यहाँ से आपका नया बैनर-स्टाइल फुटर शुरू होता है --- -->
+    <footer class="zentro-banner-footer">
+        <div class="footer-card">
+            
+            <!-- ऊपर की लाइन: लोगो और संपर्क जानकारी -->
+            <div class="footer-top-bar">
+                <div class="footer-brand">
+                    <span class="brand-icon">🛍️</span>
+                    <span>ZENTRO STORE</span>
+                </div>
+                <div class="footer-contact">
+                    <div>INFO@ZENTRO.COM // https://zentro.com</div>
+                    <div>MAIN ROAD, DALTONGANJ, AMBA, BIHAR, INDIA</div>
+                    <div class="footer-socials">
+                        <span>📷</span> <span>📘</span> <span>🐦</span> <span>💬</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- मुख्य हिस्सा: बाईं तरफ़ सामान से भरा बैग, दाईं तरफ़ बड़ी हेडिंग -->
+            <div class="footer-main-grid">
+                
+                <!-- बाईं तरफ़: सामान से भरा हुआ 3D ग्रॉसरी बैग -->
+                <div class="footer-bag-visual">
+                    <div class="loaded-bag-art">
+                        <div class="bag-items-top">🍎 🥖 🥛 🥕 🥤 🍟</div>
+                        <div class="brown-grocery-bag">
+                            <span>ZENTRO</span>
+                            <small>FRESH & FAST</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- दाईं तरफ़: बड़ी बोल्ड हेडिंग और एक्सप्रेस डिलीवरी रिबन -->
+                <div class="footer-promo-text">
+                    <div class="promo-tagline">IT IS A GOOD TIME FOR THE FRESHEST GROCERIES</div>
+                    <h1 class="promo-big-title">GROCERY</h1>
+                    <div class="promo-sub-title">WEEK</div>
+                    
+                    <div class="dark-pill-badge">⚡ FRESH ITEMS AVAILABLE</div>
+                    
+                    <div class="red-delivery-ribbon">
+                        <span class="scooter-icon">🛵</span>
+                        <div>
+                            <small>EXPRESS DELIVERY</small>
+                            <strong>+91 9341838145</strong>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </footer>
+
+    <!-- --- Delivery Address Form (Checkout Address Modal) --- -->
+    <div class="address-modal" id="addressModal">
+        <div class="address-box">
+            <button class="close-modal" onclick="closeAddressModal()">✕</button>
+            <h2 class="gradient-text" style="margin-top:0;">📍 Delivery Address</h2>
+            <p style="font-size:13px; color:#666; margin-top:-8px;">Enter your details to confirm your express order</p>
+
+            <form id="orderForm" onsubmit="confirmOrder(event)" class="address-form">
+                <input type="text" id="custName" placeholder="Full Name *" required>
+                <input type="tel" id="custPhone" placeholder="10-Digit Mobile Number *" pattern="[0-9]{10}" required>
+                <input type="text" id="custHouse" placeholder="House No., Street / Landmark *" required>
+                
+                <div class="form-row">
+                    <input type="text" id="custPin" placeholder="6-Digit Pincode *" maxlength="6" oninput="autoDetectCity()" required>
+                    <input type="text" id="custCity" placeholder="City / Area (Auto-fill) *" required>
+                </div>
+
+                <select id="payMode">
+                    <option value="Cash on Delivery (COD)">💵 Cash on Delivery (COD)</option>
+                    <option value="UPI / QR Payment">📱 UPI / Google Pay / PhonePe</option>
+                </select>
+    </div>
+
+                <div class="checkout-summary">
+                    <span>Payable Amount:</span>
+                    <strong id="checkoutPayAmount">₹0</strong>
+                </div>
+
+                <button type="submit" class="confirm-order-btn">Confirm Order 🚀</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- --- ऑर्डर कन्फर्म होने पर दिखने वाली रसीद (Order Success Receipt) --- -->
+    <div class="address-modal" id="receiptModal">
+        <div class="address-box" id="receiptContent" style="text-align:center;">
+            <!-- यहाँ JavaScript से रसीद दिखेगी -->
+        </div>
+    </div>
+
+
+    <script src="script.js"></script>
+</body>
+</html>
