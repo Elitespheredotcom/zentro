@@ -1098,3 +1098,45 @@ header ul li:first-child {
         right: -100%;
     }
 }
+/* --- मोबाइल पर एड्रेस फॉर्म और Proceed to Pay बटन को 100% फिक्स करने के लिए --- */
+.address-box {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 94% !important;
+    max-width: 420px !important;
+    max-height: 90dvh;
+    overflow-y: auto;
+    padding: 22px 18px !important;
+}
+
+.address-form {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    gap: 12px !important;
+}
+
+.address-form input,
+.address-form select,
+.checkout-summary,
+.confirm-order-btn {
+    width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+.form-row {
+    display: flex !important;
+    gap: 8px !important;
+    width: 100% !important;
+}
+
+.form-row input {
+    width: 50% !important;
+    min-width: 0 !important;
+}
+
+/* कार्ट ड्रॉअर और Proceed to Pay बटन मोबाइल पर तुरंत दिखने के लिए */
+.cart-drawer {
+    height: 100dvh !important;
+    transition: right 0.22s ease-out !important;
+}
