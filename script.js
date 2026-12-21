@@ -339,7 +339,6 @@ async function autoDetectCity() {
         }
     }
 }
-
 function openAddressForm() {
     if (cart.length === 0) {
         alert("Please add some items to your bag first! 🛒");
@@ -348,16 +347,20 @@ function openAddressForm() {
     let total = 0;
     for (let i = 0; i < cart.length; i++) {
         total += cart[i].price * cart[i].qty;
-
     }
     document.getElementById('checkoutPayAmount').innerText = "₹" + total;
     document.getElementById('cartDrawer').classList.remove('open');
-    document.getElementById('addressModal').classList.add('open');
+    const addrModal = document.getElementById('addressModal');
+    addrModal.classList.add('open');
+    addrModal.style.display = 'flex';
 }
 
 function closeAddressModal() {
-    document.getElementById('addressModal').classList.remove('open');
+    const addrModal = document.getElementById('addressModal');
+    addrModal.classList.remove('open');
+    addrModal.style.display = 'none';
 }
+
 function confirmOrder(event) {
     event.preventDefault();
     const name = document.getElementById('custName').value;
@@ -375,15 +378,10 @@ function confirmOrder(event) {
         itemsText += (i + 1) + ". " + cart[i].name + " x " + cart[i].qty + " (Rs. " + sub + "), ";
     }
 
-
-    // --- 1. सीधा आपकी Gmail पर ऑटोमैटिक ऑर्डर भेजने के लिए ---
     const apiUrl = "https://" + "api." + "web3forms.com" + "/submit";
     fetch(apiUrl, {
         method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            "Accept": "application/json"
-        },
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
         body: JSON.stringify({
             access_key: "d40c26d3-aa73-4c8c-896e-0f92bd1a7c6f",
             subject: "New Zentro Order - Rs. " + total,
@@ -394,37 +392,45 @@ function confirmOrder(event) {
             Ordered_Items: itemsText,
             Total_Bill: "Rs. " + total
         })
-    })
-        .then(res => res.json())
-        .then(data => console.log("Order Sent:", data))
-        .catch(err => console.log("Error:", err));
+    });
 
-    // --- 2. कस्टमर को तुरंत शांत रसीद दिखाएं ---
-    closeAddressModal();
-    document.getElementById('receiptContent').innerHTML = `
-        <div style="font-size:55px;">🎉</div>
-        <h2 style="color:#16a34a;margin:0;">Order Confirmed!</h2>
-        <p style="color:#666;font-size:13px;">Your order is received! Delivery in <strong>⚡ 10 Mins</strong>!</p>
-        <div class="receipt-details">
+    document.getElementById('addressModal').classList.remove('open');
+    document.getElementById('addressModal').style.display = 'none';
+    document.getElementById('cartDrawer').classList.remove('open');
+
+    const receiptModal = document.getElementById('receiptModal');
+    const receiptBox = document.getElementById('receiptContent');
+    receiptBox.innerHTML = `
+        <div style="font-size:60px; margin-bottom:6px;">🎉</div>
+        <h2 style="color:#16a34a; margin:0 0 6px; font-size:24px;">Congratulations!</h2>
+        <div style="background:#dcfce7; color:#15803d; font-weight:bold; padding:8px 14px; border-radius:20px; display:inline-block; font-size:13px; margin-bottom:12px;">
+            ⚡ Order Confirmed! Arriving in 10 Minutes
+        </div>
+        <div class="receipt-details" style="text-align:left; background:#f9fafb; padding:12px; border-radius:12px; font-size:13px; line-height:1.6; border:1px solid #e5e7eb; margin-bottom:14px;">
             <div><strong>👤 Name:</strong> ${name} (${phone})</div>
             <div><strong>📍 Address:</strong> ${house}, ${city} - ${pin}</div>
-            <div><strong>🛍️ Items:</strong> ${itemCount} Items</div>
+            <div><strong>🛍️ Total Items:</strong> ${itemCount} Items</div>
             <div><strong>💳 Payment:</strong> ${payMode}</div>
-            <div style="font-size:16px;margin-top:6px;"><strong>💰 Total Paid: ₹${total}</strong></div>
+            <div style="font-size:16px; margin-top:6px; color:#111;"><strong>💰 Total Bill: ₹${total}</strong></div>
         </div>
-        <button class="confirm-order-btn" style="width:100%;" onclick="closeReceipt()">Done ✓</button>
+        <button class="confirm-order-btn" style="width:100%; padding:14px; background:#16a34a; color:#fff; border:none; border-radius:12px; font-size:16px; font-weight:bold; cursor:pointer;" onclick="closeReceipt()">Done ✓</button>
     `;
-    document.getElementById('receiptModal').classList.add('open');
+    receiptModal.classList.add('open');
+    receiptModal.style.display = 'flex';
 
-    cart = new Array();
+    cart = [];
     updateCartUI();
+    document.getElementById('bagCount').innerText = "0";
+    document.getElementById('bagCount').style.display = "none";
     document.getElementById('orderForm').reset();
 }
 
-
 function closeReceipt() {
-    document.getElementById('receiptModal').classList.remove('open');
+    const recModal = document.getElementById('receiptModal');
+    recModal.classList.remove('open');
+    recModal.style.display = 'none';
 }
+
 
 window.addEventListener('DOMContentLoaded', showCategories);
 showCategories();
