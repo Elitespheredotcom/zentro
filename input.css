@@ -1134,9 +1134,86 @@ header ul li:first-child {
     width: 50% !important;
     min-width: 0 !important;
 }
-
-/* कार्ट ड्रॉअर और Proceed to Pay बटन मोबाइल पर तुरंत दिखने के लिए */
 .cart-drawer {
     height: 100dvh !important;
     transition: right 0.22s ease-out !important;
 }
+
+/* --- एड्रेस फॉर्म को 100% ऊपर-नीचे (Vertical) और बीचों-बीच रखने का पक्का इलाज --- */
+#addressModal, #receiptModal {
+    position: fixed !important;
+    inset: 0 !important;
+    background: rgba(0, 0, 0, 0.7) !important;
+    display: none;
+    justify-content: center !important;
+    align-items: center !important;
+    padding: 15px !important;
+    z-index: 9999 !important;
+}
+
+#addressModal.open, #receiptModal.open {
+    display: flex !important;
+}
+
+#addressModal .address-box,
+#receiptModal .address-box {
+    display: block !important;
+    width: 92% !important;
+    max-width: 400px !important;
+    margin: 0 auto !important;
+    background: #ffffff !important;
+    border-radius: 22px !important;
+    padding: 24px 18px !important;
+    box-sizing: border-box !important;
+    position: relative !important;
+    max-height: 90dvh !important;
+    overflow-y: auto !important;
+}
+
+#addressModal .address-form {
+    display: block !important;
+    width: 100% !important;
+}
+
+#addressModal .address-form input,
+#addressModal .address-form select {
+    display: block !important;
+    width: 100% !important;
+    margin-bottom: 11px !important;
+    padding: 12px !important;
+    border: 1.5px solid #d1d5db !important;
+    border-radius: 10px !important;
+    font-size: 14px !important;
+    box-sizing: border-box !important;
+}
+
+#addressModal .form-row {
+    display: flex !important;
+    gap: 8px !important;
+    width: 100% !important;
+    margin-bottom: 11px !important;
+}
+
+#addressModal .form-row input {
+    width: 50% !important;
+    margin-bottom: 0 !important;
+}
+
+#addressModal .checkout-summary {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    width: 100% !important;
+    margin: 12px 0 !important;
+    padding: 12px 14px !important;
+    box-sizing: border-box !important;
+}
+
+#addressModal .confirm-order-btn {
+    display: block !important;
+    width: 100% !important;
+    padding: 14px !important;
+    margin-top: 6px !important;
+    box-sizing: border-box !important;
+}
+
