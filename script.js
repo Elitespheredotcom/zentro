@@ -1015,6 +1015,42 @@ function closeZentroOrders() {
         mountBtn();
     }
 })();
+(function autoHideSettingsWhenPanelOpen() {
+    function syncSettingsVisibility() {
+        var btn = document.getElementById("zentroSettingsBtn");
+        if (!btn) return;
+
+        var panelOpen = false;
+        var all = document.querySelectorAll("div, section, aside");
+        for (var i = 0; i < all.length; i++) {
+            var el = all[i];
+            if (el.id === "zentroSettingsBtn") continue;
+            var txt = el.textContent || "";
+            if (
+                txt.indexOf("Your Zentro Bag") !== -1 ||
+                el.id === "zentroProfileModal" ||
+                el.id === "zentroOrdersModal" ||
+                el.id === "receiptModal"
+            ) {
+                var cs = window.getComputedStyle(el);
+                if (cs.position === "fixed" && cs.display !== "none" && cs.visibility !== "hidden") {
+                    var r = el.getBoundingClientRect();
+                    if (r.width > 120 && r.height > 120 && r.right > window.innerWidth - 90 && r.top < 100) {
+                        panelOpen = true;
+                        break;
+                    }
+                }
+            }
+        }
+        btn.style.setProperty("display", panelOpen ? "none" : "inline-flex", "important");
+    }
+
+    setInterval(syncSettingsVisibility, 120);
+    window.addEventListener("click", function () {
+        setTimeout(syncSettingsVisibility, 30);
+    });
+})();
+
 
 
 
