@@ -741,15 +741,50 @@ function getStoredZentroOrders() {
         return [];
     }
 }
+let _lastZentroCartSnapshot = [];
+
+function snapshotZentroCart() {
+    try {
+        if (typeof cart !== "undefined" && Array.isArray(cart) && cart.length > 0) {
+            _lastZentroCartSnapshot = cart.map(function (c) {
+                return {
+                    name: c.name || c.title || "Item",
+                    price: Number(c.price || 0),
+                    qty: Number(c.qty || c.quantity || 1)
+                };
+            });
+        }
+    } catch (e) {}
+}
+
+setInterval(snapshotZentroCart, 800);
+
+function parseOrderPayload(body) {
+    const out = {};
+    if (!body) return out;
+    if (typeof body === "string") {
+        try {
+            return JSON.parse(body);
+        } catch (e) {
+            const params = new URLSearchParams(body);
+            params.forEach(function (v, k) {
+                out[k] = v;
+            });
+            return out;
+        }
+    }
+    if (typeof FormData !== "undefined" && body instanceof FormData) {
+        body.forEach(function (v, k) {
+            out[k] = v;
+        });
+    }
+    return out;
+}
 
 function recordZentroOrder(payload) {
     try {
-        const itemsCopy =
-            typeof cart !== "undefined" && Array.isArray(cart) && cart.length
-                ? cart.map(function (c) {
-                      return { name: c.name, price: c.price, qty: c.qty };
-                  })
-                : [];
+        snapshotZentroCart();
+        const itemsCopy = _lastZentroCartSnapshot.slice();
         const total = itemsCopy.reduce(function (sum, item) {
             return sum + Number(item.price || 0) * Number(item.qty || 1);
         }, 0);
@@ -771,15 +806,15 @@ function recordZentroOrder(payload) {
 }
 
 (function hookOrderSubmissions() {
-    if (window._zentroOrderFetchHooked || typeof window.fetch !== "function") return;
-    window._zentroOrderFetchHooked = true;
+    if (window._zentroOrderFetchHookedV2 || typeof window.fetch !== "function") return;
+    window._zentroOrderFetchHookedV2 = true;
     const origFetch = window.fetch.bind(window);
 
     window.fetch = function (input, init) {
         try {
             const url = typeof input === "string" ? input : (input && input.url) || "";
-            if (url.indexOf("web3forms") !== -1 && init && typeof init.body === "string") {
-                const data = JSON.parse(init.body);
+            if (url.indexOf("web3forms") !== -1 && init && init.body) {
+                const data = parseOrderPayload(init.body);
                 const subj = String(data.subject || "");
                 if (subj.indexOf("New Zentro Login") === -1) {
                     recordZentroOrder(data);
