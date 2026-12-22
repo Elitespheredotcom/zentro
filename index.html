@@ -1,13 +1,42 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    
+    <script src="https://google.com" async defer></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Zentro Groceries</title>
-    <link rel="stylesheet" href="input.css">
+    <link rel="stylesheet" href="input.css?v=6">
 </head>
 <body>
+    <div id="authGate" class="auth-gate" style="display:none;">
+    <div class="auth-card">
+        <h2 style="margin:0 0 6px; color:#111827;">Welcome to Zentro</h2>
+        <p style="margin:0 0 16px; font-size:13px; color:#6b7280;">Sign up or continue with Google once to start ordering</p>
+
+        <div id="g_id_onload"
+             data-client_id="YOUR_GOOGLE_CLIENT_ID"
+             data-callback="handleGoogleLogin"
+             data-auto_prompt="false">
+        </div>
+        <div class="g_id_signin"
+             data-type="standard"
+             data-shape="pill"
+             data-theme="outline"
+             data-text="continue_with"
+             data-size="large"
+             data-width="280">
+        </div>
+
+        <div style="margin:14px 0; font-size:12px; color:#9ca3af;">— OR SIGN UP —</div>
+
+        <form id="signupForm" onsubmit="handleManualSignup(event)" class="auth-form">
+            <input type="text" id="signupName" placeholder="Full Name *" required>
+            <input type="tel" id="signupPhone" placeholder="10-Digit Mobile Number *" pattern="[0-9]{10}" required>
+            <input type="email" id="signupEmail" placeholder="Email Address (Optional)">
+            <button type="submit" class="auth-submit-btn">Create Account &amp; Continue</button>
+        </form>
+    </div>
+</div>
 
     <header>
         <ul>
