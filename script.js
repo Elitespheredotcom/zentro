@@ -430,7 +430,79 @@ function closeReceipt() {
     recModal.classList.remove('open');
     recModal.style.display = 'none';
 }
-
-
 window.addEventListener('DOMContentLoaded', showCategories);
 showCategories();
+function saveZentroUser(userObj) {
+    try {
+        localStorage.setItem("zentroUser", JSON.stringify(userObj));
+    } catch (e) {}
+    const gate = document.getElementById("authGate");
+    if (gate) gate.style.display = "none";
+    prefillOrderCustomer(userObj);
+}
+
+function getZentroUser() {
+    try {
+        const raw = localStorage.getItem("zentroUser");
+        return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+        return null;
+    }
+}
+
+function prefillOrderCustomer(user) {
+    if (!user) return;
+    const nameInput = document.getElementById("custName");
+    const phoneInput = document.getElementById("custPhone");
+    if (nameInput && !nameInput.value && user.name) nameInput.value = user.name;
+    if (phoneInput && !phoneInput.value && user.phone) phoneInput.value = user.phone;
+}
+
+function handleManualSignup(event) {
+    event.preventDefault();
+    const name = document.getElementById("signupName").value.trim();
+    const phone = document.getElementById("signupPhone").value.trim();
+    const email = document.getElementById("signupEmail").value.trim();
+    saveZentroUser({ method: "signup", name: name, phone: phone, email: email });
+}
+
+function decodeJwtPayload(token) {
+    const base64Url = token.split(".")[1];
+    const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+    const jsonText = decodeURIComponent(
+        atob(base64)
+            .split("")
+            .map(c => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
+            .join("")
+    );
+    return JSON.parse(jsonText);
+}
+
+function handleGoogleLogin(response) {
+    if (!response || !response.credential) return;
+    const profile = decodeJwtPayload(response.credential);
+    saveZentroUser({
+        method: "google",
+        name: profile.name || "",
+        email: profile.email || "",
+        phone: ""
+    });
+}
+
+window.addEventListener("DOMContentLoaded", function () {
+    const existingUser = getZentroUser();
+    const gate = document.getElementById("authGate");
+    if (existingUser) {
+        if (gate) gate.style.display = "none";
+        prefillOrderCustomer(existingUser);
+    } else if (gate) {
+        gate.style.display = "flex";
+    }
+});
+
+
+
+
+
+
+
