@@ -205,8 +205,35 @@
         📲 Install Zentro App
     </button>
 
+    <div id="zentroProfileModal" onclick="if(event.target===this) closeZentroProfile()" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:100002; justify-content:center; align-items:center; padding:16px;">
+    <div style="background:#ffffff; width:100%; max-width:360px; border-radius:18px; padding:20px; box-shadow:0 16px 40px rgba(0,0,0,0.28); font-family:inherit; color:#1f2937;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <h3 style="margin:0; font-size:18px; color:#713B4B;">Account &amp; Settings</h3>
+            <button type="button" onclick="closeZentroProfile()" style="border:none; background:#f3f4f6; color:#111827; width:30px; height:30px; border-radius:50%; font-size:16px; cursor:pointer;">×</button>
+        </div>
 
-    <script src="script.js?v=11"></script>
+        <label style="display:block; font-size:12px; font-weight:600; color:#4b5563; margin-bottom:4px;">Logged-in Email</label>
+        <input type="email" id="zpEmail" readonly placeholder="Login email" style="width:100%; box-sizing:border-box; padding:10px 12px; border:1px solid #d1d5db; border-radius:10px; background:#f3f4f6; color:#374151; font-size:14px; margin-bottom:12px;">
 
+        <label style="display:block; font-size:12px; font-weight:600; color:#4b5563; margin-bottom:4px;">Full Name</label>
+        <input type="text" id="zpName" placeholder="Apna naam likhein" style="width:100%; box-sizing:border-box; padding:10px 12px; border:1px solid #d1d5db; border-radius:10px; font-size:14px; margin-bottom:12px;">
+
+        <label style="display:block; font-size:12px; font-weight:600; color:#4b5563; margin-bottom:4px;">Mobile Number</label>
+        <input type="tel" id="zpPhone" maxlength="10" placeholder="10-digit mobile number" style="width:100%; box-sizing:border-box; padding:10px 12px; border:1px solid #d1d5db; border-radius:10px; font-size:14px; margin-bottom:12px;">
+
+        <label style="display:block; font-size:12px; font-weight:600; color:#4b5563; margin-bottom:4px;">Delivery Address (Bihar)</label>
+        <textarea id="zpAddress" rows="2" placeholder="Gaon / Mohalla, Landmark, Pincode" style="width:100%; box-sizing:border-box; padding:10px 12px; border:1px solid #d1d5db; border-radius:10px; font-size:14px; resize:none; margin-bottom:14px;"></textarea>
+
+        <button type="button" onclick="saveZentroProfile()" style="width:100%; padding:11px; border:none; border-radius:10px; background:#713B4B; color:#ffffff; font-size:14px; font-weight:700; cursor:pointer; margin-bottom:8px;">
+            Save Changes
+        </button>
+        <button type="button" onclick="logoutZentroProfile()" style="width:100%; padding:9px; border:1px solid #e5e7eb; border-radius:10px; background:#ffffff; color:#b91c1c; font-size:13px; font-weight:600; cursor:pointer;">
+            Logout
+        </button>
+    </div>
+</div>
+
+
+<script src="script.js?v=12"></script>
 </body>
 </html>
