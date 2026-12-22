@@ -547,18 +547,29 @@ window.addEventListener("beforeinstallprompt", function (e) {
     if (btn) btn.style.display = "inline-block";
 });
 
-function installZentroApp() {
-    if (!deferredInstallPrompt) {
-        alert("Chrome menu (⋮) kholkar 'Add to Home screen' ya 'Install app' dabayein.");
-        return;
-    }
+let deferredInstallPrompt = null;
+
+window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    const btn = document.getElementById("installZentroBtn");
+    if (btn) btn.style.display = "inline-block";
+});
+
+async function installZentroApp() {
+    if (!deferredInstallPrompt) return;
     deferredInstallPrompt.prompt();
-    deferredInstallPrompt.userChoice.then(function () {
-        deferredInstallPrompt = null;
-        const btn = document.getElementById("installZentroBtn");
-        if (btn) btn.style.display = "none";
-    });
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    const btn = document.getElementById("installZentroBtn");
+    if (btn) btn.style.display = "none";
 }
+
+window.addEventListener("appinstalled", function () {
+    const btn = document.getElementById("installZentroBtn");
+    if (btn) btn.style.display = "none";
+});
+
 
 window.addEventListener("appinstalled", function () {
     const btn = document.getElementById("installZentroBtn");
