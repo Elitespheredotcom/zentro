@@ -1015,55 +1015,6 @@ function closeZentroOrders() {
         mountBtn();
     }
 })();
-(function centerZentroSearchBar() {
-    if (document.getElementById("zentroSearchCenterFix")) return;
-    var st = document.createElement("style");
-    st.id = "zentroSearchCenterFix";
-    st.textContent =
-        "header input, nav input, input[placeholder*='Search' i] {" +
-        "  width: 100% !important;" +
-        "  max-width: 480px !important;" +
-        "  margin-left: auto !important;" +
-        "  margin-right: auto !important;" +
-        "  display: block !important;" +
-        "  box-sizing: border-box !important;" +
-        "}" +
-        "header, nav {" +
-        "  padding-right: 60px !important;" +
-        "  box-sizing: border-box !important;" +
-        "}" +
-        "@media (max-width: 640px) {" +
-        "  header input, nav input, input[placeholder*='Search' i] {" +
-        "    max-width: calc(100vw - 76px) !important;" +
-        "    margin-left: 0 !important;" +
-        "    margin-right: auto !important;" +
-        "  }" +
-        "}";
-    document.head.appendChild(st);
-})();
-(function fullWidthZentroHeaderFix() {
-    if (document.getElementById("zentroHeaderFullEdge")) return;
-    var st = document.createElement("style");
-    st.id = "zentroHeaderFullEdge";
-    st.textContent =
-        "html, body {" +
-        "  margin: 0 !important;" +
-        "  padding: 0 !important;" +
-        "  overflow-x: hidden !important;" +
-        "}" +
-        "header, nav {" +
-        "  width: 100% !important;" +
-        "  max-width: 100% !important;" +
-        "  margin-left: 0 !important;" +
-        "  margin-right: 0 !important;" +
-        "  left: 0 !important;" +
-        "  right: 0 !important;" +
-        "  padding-right: 64px !important;" +
-        "  box-sizing: border-box !important;" +
-        "}";
-    document.head.appendChild(st);
-})();
-
 
 
 
