@@ -616,38 +616,71 @@ function setupZentroHeaderAndProfile() {
 
     if (!headerRow) return;
 
-    headerRow.style.setProperty("display", "flex", "important");
-    headerRow.style.setProperty("align-items", "center", "important");
-    headerRow.style.setProperty("justify-content", "space-between", "important");
-    headerRow.style.setProperty("gap", "12px", "important");
-    headerRow.style.setProperty("flex-wrap", "nowrap", "important");
+    headerRow.classList.add("zentro-header-flex");
+
+    if (!document.getElementById("zentroResponsiveHeaderStyle")) {
+        const st = document.createElement("style");
+        st.id = "zentroResponsiveHeaderStyle";
+        st.textContent =
+            ".zentro-header-flex {" +
+            "  display: flex !important;" +
+            "  align-items: center !important;" +
+            "  justify-content: space-between !important;" +
+            "  gap: 10px !important;" +
+            "  position: relative !important;" +
+            "  box-sizing: border-box !important;" +
+            "  width: 100% !important;" +
+            "  padding: 10px 14px !important;" +
+            "  flex-wrap: nowrap !important;" +
+            "}" +
+            ".zentro-header-search {" +
+            "  flex: 1 1 auto !important;" +
+            "  max-width: 460px !important;" +
+            "  margin: 0 auto !important;" +
+            "}" +
+            ".zentro-header-settings {" +
+            "  flex: 0 0 auto !important;" +
+            "  margin-left: auto !important;" +
+            "  list-style: none !important;" +
+            "}" +
+            "@media (max-width: 640px) {" +
+            "  .zentro-header-flex {" +
+            "    flex-wrap: wrap !important;" +
+            "    padding: 10px 12px !important;" +
+            "    row-gap: 8px !important;" +
+            "  }" +
+            "  .zentro-header-search {" +
+            "    order: 3 !important;" +
+            "    flex: 1 1 100% !important;" +
+            "    width: 100% !important;" +
+            "    max-width: 100% !important;" +
+            "    margin: 2px 0 0 0 !important;" +
+            "  }" +
+            "  .zentro-header-settings {" +
+            "    order: 2 !important;" +
+            "    margin-left: auto !important;" +
+            "  }" +
+            "}";
+        document.head.appendChild(st);
+    }
 
     if (searchInput) {
         let searchBox = searchInput;
         while (searchBox.parentElement && searchBox.parentElement !== headerRow) {
             searchBox = searchBox.parentElement;
         }
-        searchBox.style.setProperty("flex", "1", "important");
-        searchBox.style.setProperty("max-width", "460px", "important");
-        searchBox.style.setProperty("margin", "0 auto", "important");
+        searchBox.classList.add("zentro-header-search");
     }
 
     const tag = headerRow.tagName === "UL" ? "li" : "div";
     const settingsWrap = document.createElement(tag);
-    settingsWrap.style.setProperty("flex-shrink", "0", "important");
-    settingsWrap.style.setProperty("list-style", "none", "important");
+    settingsWrap.className = "zentro-header-settings";
     settingsWrap.innerHTML =
         '<button id="zentroSettingsBtn" type="button" onclick="openZentroProfile()" title="Account & Settings" ' +
         'style="width:38px; height:38px; border-radius:50%; border:1px solid rgba(255,255,255,0.45); ' +
         'background:rgba(255,255,255,0.18); color:#ffffff; font-size:18px; display:inline-flex; ' +
         'align-items:center; justify-content:center; cursor:pointer;">⚙️</button>';
     headerRow.appendChild(settingsWrap);
-}
-
-if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", setupZentroHeaderAndProfile);
-} else {
-    setupZentroHeaderAndProfile();
 }
 
 function getStoredZentroUser() {
