@@ -701,6 +701,151 @@ function logoutZentroProfile() {
     } catch (e) {}
     location.reload();
 }
+const ZENTRO_PRODUCE_ITEMS = [
+    { id: "fv-apple", name: "Fresh Apple (500g)", price: 90, icon: "🍎", category: "Fruits" },
+    { id: "fv-banana", name: "Banana (6 pcs)", price: 35, icon: "🍌", category: "Fruits" },
+    { id: "fv-mango", name: "Mango (500g)", price: 85, icon: "🥭", category: "Fruits" },
+    { id: "fv-tomato", name: "Tomato (1 kg)", price: 40, icon: "🍅", category: "Vegetables" },
+    { id: "fv-potato", name: "Potato (1 kg)", price: 30, icon: "🥔", category: "Vegetables" },
+    { id: "fv-onion", name: "Onion (1 kg)", price: 45, icon: "🧅", category: "Vegetables" }
+];
+
+let zrActiveIndex = 2;
+let zrBagHideTimer = null;
+
+function renderZentroProduceRail() {
+    if (document.getElementById("zentroProduceRailWrap")) return;
+    const anchor = document.querySelector("main") || document.body;
+
+    const wrap = document.createElement("section");
+    wrap.id = "zentroProduceRailWrap";
+    wrap.innerHTML =
+        '<h3>🧺 Fresh Fruits &amp; Vegetables</h3>' +
+        '<p class="zr-sub">Item par tap karein — beech me bada hoga, phir tokri se seedha Zentro bag me girega</p>' +
+        '<div class="zr-track" id="zrTrack"></div>' +
+        '<div class="zr-selected-bar">' +
+        '  <span id="zrSelectedLabel" style="font-size:14px; font-weight:700; color:#1f2937;"></span>' +
+        '  <button type="button" class="zr-add-btn" onclick="addSelectedProduceToBag()">Add to Cart</button>' +
+        '</div>';
+
+    if (anchor === document.body) {
+        document.body.insertBefore(wrap, document.getElementById("zentroProfileModal") || null);
+    } else {
+        anchor.appendChild(wrap);
+    }
+    updateZentroProduceRail();
+}
+
+function updateZentroProduceRail() {
+    const track = document.getElementById("zrTrack");
+    if (!track) return;
+    track.innerHTML = "";
+
+    ZENTRO_PRODUCE_ITEMS.forEach(function (item, idx) {
+        const card = document.createElement("div");
+        card.className = "zr-item" + (idx === zrActiveIndex ? " active" : "");
+        card.id = "zrCard-" + idx;
+        card.onclick = function () {
+            zrActiveIndex = idx;
+            updateZentroProduceRail();
+        };
+        card.innerHTML =
+            '<div class="zr-basket" id="zrBasket-' + idx + '">' + item.icon + '</div>' +
+            '<div class="zr-name">' + item.name + '</div>' +
+            '<div class="zr-price">₹' + item.price + '</div>';
+        track.appendChild(card);
+    });
+
+    const active = ZENTRO_PRODUCE_ITEMS[zrActiveIndex];
+    const label = document.getElementById("zrSelectedLabel");
+    if (label && active) {
+        label.textContent = active.icon + " " + active.name + " — ₹" + active.price;
+    }
+}
+
+function addSelectedProduceToBag() {
+    const item = ZENTRO_PRODUCE_ITEMS[zrActiveIndex];
+    if (!item) return;
+
+    if (typeof cart !== "undefined" && Array.isArray(cart)) {
+        const existing = cart.find(function (c) { return c.name === item.name; });
+        if (existing) {
+            existing.qty += 1;
+        } else {
+            cart.push({ name: item.name, price: item.price, qty: 1 });
+        }
+        if (typeof updateCartUI === "function") {
+            updateCartUI();
+        }
+    }
+
+    const sourceEl = document.getElementById("zrBasket-" + zrActiveIndex);
+    const bagDock = document.getElementById("zentroBagDock");
+    if (!sourceEl || !bagDock) return;
+
+    clearTimeout(zrBagHideTimer);
+    bagDock.classList.add("show");
+
+    const start = sourceEl.getBoundingClientRect();
+    const startX = start.left + start.width / 2;
+    const startY = start.top + start.height / 2;
+    const endX = window.innerWidth / 2;
+    const endY = window.innerHeight - 66;
+
+    const flyer = document.createElement("div");
+    flyer.textContent = item.icon;
+    flyer.style.position = "fixed";
+    flyer.style.left = startX + "px";
+    flyer.style.top = startY + "px";
+    flyer.style.fontSize = "44px";
+    flyer.style.zIndex = "100006";
+    flyer.style.pointerEvents = "none";
+    flyer.style.transform = "translate(-50%, -50%) scale(1)";
+    document.body.appendChild(flyer);
+
+    const anim = flyer.animate(
+        [
+            { transform: "translate(-50%, -50%) scale(1)", offset: 0 },
+            {
+                transform:
+                    "translate(calc(-50% + " +
+                    (endX - startX) * 0.45 +
+                    "px), calc(-50% + " +
+                    (Math.min(startY, endY) - startY - 95) +
+                    "px)) scale(1.22) rotate(-14deg)",
+                offset: 0.42
+            },
+            {
+                transform:
+                    "translate(calc(-50% + " +
+                    (endX - startX) +
+                    "px), calc(-50% + " +
+                    (endY - startY) +
+                    "px)) scale(0.45) rotate(12deg)",
+                offset: 1
+            }
+        ],
+        { duration: 680, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+    );
+
+    anim.onfinish = function () {
+        flyer.remove();
+        bagDock.classList.add("bump");
+        setTimeout(function () {
+            bagDock.classList.remove("bump");
+        }, 200);
+    };
+
+    zrBagHideTimer = setTimeout(function () {
+        bagDock.classList.remove("show");
+    }, 1500);
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", renderZentroProduceRail);
+} else {
+    renderZentroProduceRail();
+}
 
 
 
