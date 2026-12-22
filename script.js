@@ -562,11 +562,6 @@ window.addEventListener("appinstalled", function () {
     if (btn) btn.style.display = "none";
 });
 
-if ("serviceWorker" in navigator) {
-    window.addEventListener("load", function () {
-        navigator.serviceWorker.register("sw.js?v=2").catch(function () {});
-    });
-}
 
 
 
