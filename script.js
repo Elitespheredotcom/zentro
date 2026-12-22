@@ -1036,7 +1036,7 @@ function closeZentroOrders() {
         "  header input, nav input, input[placeholder*='Search' i] {" +
         "    max-width: calc(100vw - 76px) !important;" +
         "    margin-left: 0 !important;" +
-        "    margin-right: auto !important;" +
+        "    margin-right: 0 !important;" +
         "  }" +
         "}";
     document.head.appendChild(st);
