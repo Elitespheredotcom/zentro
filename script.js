@@ -1041,6 +1041,28 @@ function closeZentroOrders() {
         "}";
     document.head.appendChild(st);
 })();
+(function fullWidthZentroHeaderFix() {
+    if (document.getElementById("zentroHeaderFullEdge")) return;
+    var st = document.createElement("style");
+    st.id = "zentroHeaderFullEdge";
+    st.textContent =
+        "html, body {" +
+        "  margin: 0 !important;" +
+        "  padding: 0 !important;" +
+        "  overflow-x: hidden !important;" +
+        "}" +
+        "header, nav {" +
+        "  width: 100% !important;" +
+        "  max-width: 100% !important;" +
+        "  margin-left: 0 !important;" +
+        "  margin-right: 0 !important;" +
+        "  left: 0 !important;" +
+        "  right: 0 !important;" +
+        "  padding-right: 64px !important;" +
+        "  box-sizing: border-box !important;" +
+        "}";
+    document.head.appendChild(st);
+})();
 
 
 
