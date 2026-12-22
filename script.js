@@ -538,34 +538,61 @@ window.addEventListener("DOMContentLoaded", function () {
         gate.style.display = "flex";
     }
 });
-
 let deferredInstallPrompt = null;
+
+function isZentroStandalone() {
+    return (
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true
+    );
+}
+
+window.addEventListener("DOMContentLoaded", function () {
+    const btn = document.getElementById("installZentroBtn");
+    if (btn && isZentroStandalone()) {
+        btn.style.display = "none";
+    }
+});
 
 window.addEventListener("beforeinstallprompt", function (e) {
     e.preventDefault();
     deferredInstallPrompt = e;
     const btn = document.getElementById("installZentroBtn");
-    if (btn) btn.style.display = "inline-block";
+    if (btn && !isZentroStandalone()) {
+        btn.style.display = "inline-block";
+    }
 });
 
 async function installZentroApp() {
-    if (!deferredInstallPrompt) return;
-    deferredInstallPrompt.prompt();
-    await deferredInstallPrompt.userChoice;
-    deferredInstallPrompt = null;
     const btn = document.getElementById("installZentroBtn");
-    if (btn) btn.style.display = "none";
+    if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (choice && choice.outcome === "accepted" && btn) {
+            btn.style.display = "none";
+        }
+        return;
+    }
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    if (isIOS) {
+        alert("Safari me neeche Share button dabayein, phir 'Add to Home Screen' chunein.");
+    } else {
+        alert("Chrome ke upar 3 dot (⋮) menu dabayein, phir 'Install app' ya 'Add to Home screen' chunein.");
+    }
 }
 
 window.addEventListener("appinstalled", function () {
     const btn = document.getElementById("installZentroBtn");
     if (btn) btn.style.display = "none";
 });
+
 if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
         navigator.serviceWorker.register("sw.js").catch(function () {});
     });
 }
+
 
 
 
