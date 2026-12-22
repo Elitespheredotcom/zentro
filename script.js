@@ -561,6 +561,11 @@ window.addEventListener("appinstalled", function () {
     const btn = document.getElementById("installZentroBtn");
     if (btn) btn.style.display = "none";
 });
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+        navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
+}
 
 
 
