@@ -395,6 +395,20 @@ function confirmOrder(event) {
     const pin = document.getElementById('custPin').value;
     const payMode = document.getElementById('payMode').value;
 
+        if (!isDeliverablePin(pin)) {
+        alert("Sorry! Abhi delivery sirf Bihar ke areas me available hai. Is pincode (" + pin + ") par deliver nahi ho payega.");
+        return;
+    }
+
+    let orderCheckTotal = 0;
+    for (let i = 0; i < cart.length; i++) {
+        orderCheckTotal += cart[i].price * cart[i].qty;
+    }
+    if (orderCheckTotal < MIN_ORDER_AMOUNT) {
+        alert("Minimum order ₹" + MIN_ORDER_AMOUNT + " ka hona chahiye! Abhi aapka bill ₹" + orderCheckTotal + " hai.");
+        return;
+    }
+    
     let total = 0, itemCount = 0, itemsText = "";
     for (let i = 0; i < cart.length; i++) {
         const sub = cart[i].price * cart[i].qty;
@@ -523,6 +537,32 @@ window.addEventListener("DOMContentLoaded", function () {
     } else if (gate) {
         gate.style.display = "flex";
     }
+});
+let deferredInstallPrompt = null;
+
+window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    const btn = document.getElementById("installZentroBtn");
+    if (btn) btn.style.display = "inline-block";
+});
+
+function installZentroApp() {
+    if (!deferredInstallPrompt) {
+        alert("Chrome menu (⋮) kholkar 'Add to Home screen' ya 'Install app' dabayein.");
+        return;
+    }
+    deferredInstallPrompt.prompt();
+    deferredInstallPrompt.userChoice.then(function () {
+        deferredInstallPrompt = null;
+        const btn = document.getElementById("installZentroBtn");
+        if (btn) btn.style.display = "none";
+    });
+}
+
+window.addEventListener("appinstalled", function () {
+    const btn = document.getElementById("installZentroBtn");
+    if (btn) btn.style.display = "none";
 });
 
 
