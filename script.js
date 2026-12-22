@@ -563,8 +563,11 @@ window.addEventListener("appinstalled", function () {
 });
 
 if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js").catch(function () {});
+    window.addEventListener("load", function () {
+        navigator.serviceWorker.register("sw.js?v=2").catch(function () {});
+    });
 }
+
 
 
 
