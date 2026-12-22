@@ -594,6 +594,86 @@ if ("serviceWorker" in navigator) {
         });
     }).catch(function () {});
 }
+(function setupZentroHeaderAndProfile() {
+    const headerUl = document.querySelector("header ul");
+    if (!headerUl || document.getElementById("zentroSettingsBtn")) return;
+
+    headerUl.style.display = "flex";
+    headerUl.style.alignItems = "center";
+    headerUl.style.justifyContent = "space-between";
+    headerUl.style.gap = "10px";
+    headerUl.style.padding = "8px 14px";
+    headerUl.style.margin = "0";
+    headerUl.style.listStyle = "none";
+
+    const searchLi = headerUl.querySelector("li.second");
+    if (searchLi) {
+        searchLi.style.flex = "1";
+        searchLi.style.maxWidth = "440px";
+        searchLi.style.margin = "0 auto";
+    }
+
+    const settingsLi = document.createElement("li");
+    settingsLi.style.flexShrink = "0";
+    settingsLi.innerHTML =
+        '<button id="zentroSettingsBtn" type="button" onclick="openZentroProfile()" title="Account & Settings" ' +
+        'style="width:38px; height:38px; border-radius:50%; border:1px solid rgba(255,255,255,0.35); ' +
+        'background:rgba(255,255,255,0.16); color:#ffffff; font-size:18px; display:inline-flex; ' +
+        'align-items:center; justify-content:center; cursor:pointer;">⚙️</button>';
+    headerUl.appendChild(settingsLi);
+})();
+
+function getStoredZentroUser() {
+    try {
+        return JSON.parse(localStorage.getItem("zentroUser") || "{}");
+    } catch (e) {
+        return {};
+    }
+}
+
+function openZentroProfile() {
+    const user = getStoredZentroUser();
+    document.getElementById("zpEmail").value = user.email || "";
+    document.getElementById("zpName").value = user.name || "";
+    document.getElementById("zpPhone").value = user.phone || "";
+    document.getElementById("zpAddress").value = user.address || "";
+    document.getElementById("zentroProfileModal").style.display = "flex";
+}
+
+function closeZentroProfile() {
+    document.getElementById("zentroProfileModal").style.display = "none";
+}
+
+function saveZentroProfile() {
+    const phone = document.getElementById("zpPhone").value.trim();
+    if (phone && !/^[0-9]{10}$/.test(phone)) {
+        alert("Kripya sahi 10-digit mobile number dalein.");
+        return;
+    }
+    const oldUser = getStoredZentroUser();
+    const updatedUser = {
+        method: oldUser.method || "signup",
+        email: oldUser.email || "",
+        name: document.getElementById("zpName").value.trim(),
+        phone: phone,
+        address: document.getElementById("zpAddress").value.trim()
+    };
+    try {
+        localStorage.setItem("zentroUser", JSON.stringify(updatedUser));
+    } catch (e) {}
+    if (typeof prefillOrderCustomer === "function") {
+        prefillOrderCustomer(updatedUser);
+    }
+    alert("Aapki details save ho gayi hain!");
+    closeZentroProfile();
+}
+
+function logoutZentroProfile() {
+    try {
+        localStorage.removeItem("zentroUser");
+    } catch (e) {}
+    location.reload();
+}
 
 
 
