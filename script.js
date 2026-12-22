@@ -538,14 +538,6 @@ window.addEventListener("DOMContentLoaded", function () {
         gate.style.display = "flex";
     }
 });
-let deferredInstallPrompt = null;
-
-window.addEventListener("beforeinstallprompt", function (e) {
-    e.preventDefault();
-    deferredInstallPrompt = e;
-    const btn = document.getElementById("installZentroBtn");
-    if (btn) btn.style.display = "inline-block";
-});
 
 let deferredInstallPrompt = null;
 
