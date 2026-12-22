@@ -945,6 +945,41 @@ function openZentroOrders() {
 function closeZentroOrders() {
     document.getElementById("zentroOrdersModal").style.display = "none";
 }
+(function pinZentroSettingsCorner() {
+    function mountBtn() {
+        var old = document.getElementById("zentroSettingsBtn");
+        if (old && old.parentElement && old.parentElement.classList.contains("zentro-header-settings")) {
+            old.parentElement.remove();
+        }
+        if (document.getElementById("zentroSettingsBtn")) return;
+
+        var btn = document.createElement("button");
+        btn.id = "zentroSettingsBtn";
+        btn.type = "button";
+        btn.title = "Account & Settings";
+        btn.setAttribute("aria-label", "Account and Settings");
+        btn.textContent = "⚙️";
+        btn.onclick = function () {
+            if (typeof openZentroProfile === "function") {
+                openZentroProfile();
+            }
+        };
+        btn.style.cssText =
+            "position:fixed !important; top:10px !important; right:12px !important; " +
+            "z-index:9995 !important; width:38px !important; height:38px !important; " +
+            "border-radius:50% !important; border:1px solid rgba(255,255,255,0.55) !important; " +
+            "background:#713B4B !important; color:#ffffff !important; font-size:18px !important; " +
+            "display:inline-flex !important; align-items:center !important; justify-content:center !important; " +
+            "box-shadow:0 4px 12px rgba(0,0,0,0.22) !important; cursor:pointer !important; margin:0 !important; padding:0 !important;";
+        document.body.appendChild(btn);
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", mountBtn);
+    } else {
+        mountBtn();
+    }
+})();
 
 
 
