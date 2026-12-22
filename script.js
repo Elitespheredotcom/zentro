@@ -570,14 +570,10 @@ window.addEventListener("appinstalled", function () {
     if (btn) btn.style.display = "none";
 });
 
-
-window.addEventListener("appinstalled", function () {
-    const btn = document.getElementById("installZentroBtn");
-    if (btn) btn.style.display = "none";
-});
 if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js").catch(function () {});
 }
+
 
 
 
