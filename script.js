@@ -594,34 +594,61 @@ if ("serviceWorker" in navigator) {
         });
     }).catch(function () {});
 }
-(function setupZentroHeaderAndProfile() {
-    const headerUl = document.querySelector("header ul");
-    if (!headerUl || document.getElementById("zentroSettingsBtn")) return;
+function setupZentroHeaderAndProfile() {
+    if (document.getElementById("zentroSettingsBtn")) return;
 
-    headerUl.style.display = "flex";
-    headerUl.style.alignItems = "center";
-    headerUl.style.justifyContent = "space-between";
-    headerUl.style.gap = "10px";
-    headerUl.style.padding = "8px 14px";
-    headerUl.style.margin = "0";
-    headerUl.style.listStyle = "none";
+    const searchInput = document.querySelector(
+        'input[placeholder*="Search" i], input[type="search"], header input, nav input'
+    );
+    let headerRow = document.querySelector("header ul, nav ul, header, nav");
 
-    const searchLi = headerUl.querySelector("li.second");
-    if (searchLi) {
-        searchLi.style.flex = "1";
-        searchLi.style.maxWidth = "440px";
-        searchLi.style.margin = "0 auto";
+    if (searchInput) {
+        let p = searchInput.parentElement;
+        while (p && p !== document.body) {
+            const txt = (p.innerText || "").toLowerCase();
+            if (txt.includes("zentro")) {
+                headerRow = p;
+                break;
+            }
+            p = p.parentElement;
+        }
     }
 
-    const settingsLi = document.createElement("li");
-    settingsLi.style.flexShrink = "0";
-    settingsLi.innerHTML =
+    if (!headerRow) return;
+
+    headerRow.style.setProperty("display", "flex", "important");
+    headerRow.style.setProperty("align-items", "center", "important");
+    headerRow.style.setProperty("justify-content", "space-between", "important");
+    headerRow.style.setProperty("gap", "12px", "important");
+    headerRow.style.setProperty("flex-wrap", "nowrap", "important");
+
+    if (searchInput) {
+        let searchBox = searchInput;
+        while (searchBox.parentElement && searchBox.parentElement !== headerRow) {
+            searchBox = searchBox.parentElement;
+        }
+        searchBox.style.setProperty("flex", "1", "important");
+        searchBox.style.setProperty("max-width", "460px", "important");
+        searchBox.style.setProperty("margin", "0 auto", "important");
+    }
+
+    const tag = headerRow.tagName === "UL" ? "li" : "div";
+    const settingsWrap = document.createElement(tag);
+    settingsWrap.style.setProperty("flex-shrink", "0", "important");
+    settingsWrap.style.setProperty("list-style", "none", "important");
+    settingsWrap.innerHTML =
         '<button id="zentroSettingsBtn" type="button" onclick="openZentroProfile()" title="Account & Settings" ' +
-        'style="width:38px; height:38px; border-radius:50%; border:1px solid rgba(255,255,255,0.35); ' +
-        'background:rgba(255,255,255,0.16); color:#ffffff; font-size:18px; display:inline-flex; ' +
+        'style="width:38px; height:38px; border-radius:50%; border:1px solid rgba(255,255,255,0.45); ' +
+        'background:rgba(255,255,255,0.18); color:#ffffff; font-size:18px; display:inline-flex; ' +
         'align-items:center; justify-content:center; cursor:pointer;">⚙️</button>';
-    headerUl.appendChild(settingsLi);
-})();
+    headerRow.appendChild(settingsWrap);
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", setupZentroHeaderAndProfile);
+} else {
+    setupZentroHeaderAndProfile();
+}
 
 function getStoredZentroUser() {
     try {
