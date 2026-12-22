@@ -232,8 +232,164 @@
         </button>
     </div>
 </div>
+<style>
+#zentroProduceRailWrap {
+    max-width: 1080px;
+    margin: 18px auto 26px;
+    padding: 16px 14px 20px;
+    background: #fff7f8;
+    border: 1px solid #f0d7dd;
+    border-radius: 22px;
+    text-align: center;
+    font-family: inherit;
+}
+#zentroProduceRailWrap h3 {
+    margin: 0 0 4px;
+    font-size: 20px;
+    color: #713B4B;
+}
+#zentroProduceRailWrap .zr-sub {
+    margin: 0 0 14px;
+    font-size: 12px;
+    color: #6b7280;
+}
+.zr-track {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    overflow-x: auto;
+    padding: 12px 6px 16px;
+    scrollbar-width: none;
+}
+.zr-track::-webkit-scrollbar {
+    display: none;
+}
+.zr-item {
+    flex: 0 0 112px;
+    background: #ffffff;
+    border: 1.5px solid #ead8dd;
+    border-radius: 18px;
+    padding: 10px 8px;
+    cursor: pointer;
+    transform: scale(0.84);
+    opacity: 0.72;
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.zr-item.active {
+    flex: 0 0 156px;
+    transform: scale(1.06);
+    opacity: 1;
+    border-color: #713B4B;
+    box-shadow: 0 14px 28px rgba(113, 59, 75, 0.22);
+}
+.zr-basket {
+    width: 78px;
+    height: 78px;
+    margin: 0 auto 8px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff4e6, #f4dcc2);
+    border: 2px dashed #b07d4f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 42px;
+    transition: transform 0.35s ease;
+}
+.zr-item.active .zr-basket {
+    width: 96px;
+    height: 96px;
+    font-size: 52px;
+}
+.zr-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1f2937;
+    margin-bottom: 2px;
+}
+.zr-price {
+    font-size: 12px;
+    font-weight: 600;
+    color: #713B4B;
+}
+.zr-selected-bar {
+    margin-top: 4px;
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: #ffffff;
+    padding: 10px 16px;
+    border-radius: 999px;
+    border: 1px solid #ead8dd;
+}
+.zr-add-btn {
+    border: none;
+    border-radius: 999px;
+    background: #713B4B;
+    color: #ffffff;
+    padding: 9px 18px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+#zentroBagDock {
+    position: fixed;
+    left: 50%;
+    bottom: -150px;
+    transform: translateX(-50%);
+    z-index: 100005;
+    width: 112px;
+    height: 108px;
+    pointer-events: none;
+    transition: bottom 0.36s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+}
+#zentroBagDock.show {
+    bottom: 18px;
+}
+#zentroBagDock.bump {
+    transform: translateX(-50%) scale(1.13);
+}
+.zr-bag-handle {
+    width: 48px;
+    height: 22px;
+    border: 4px solid #713B4B;
+    border-bottom: none;
+    border-radius: 26px 26px 0 0;
+    margin-bottom: -4px;
+}
+.zr-bag-body {
+    width: 104px;
+    height: 82px;
+    background: #ffffff;
+    border: 2.5px solid #713B4B;
+    border-radius: 10px 10px 18px 18px;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.25);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #713B4B;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 0.6px;
+}
+</style>
+
+<div id="zentroBagDock" aria-hidden="true">
+    <div class="zr-bag-handle"></div>
+    <div class="zr-bag-body">
+        <span>ZENTRO</span>
+        <span id="zentroBagBadge" style="font-size:11px; font-weight:600; color:#6b7280; margin-top:2px;">Fresh Bag</span>
+    </div>
+</div>
 
 
-<script src="script.js?v=13"></script>
+<script src="script.js?v=14"></script>
 </body>
 </html>
