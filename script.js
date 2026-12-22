@@ -701,6 +701,182 @@ function logoutZentroProfile() {
     } catch (e) {}
     location.reload();
 }
+(function attachMyOrdersButton() {
+    function injectBtn() {
+        const modal = document.getElementById("zentroProfileModal");
+        if (!modal || document.getElementById("zentroMyOrdersBtn")) return;
+        const card = modal.querySelector("div");
+        if (!card) return;
+
+        const btn = document.createElement("button");
+        btn.id = "zentroMyOrdersBtn";
+        btn.type = "button";
+        btn.onclick = openZentroOrders;
+        btn.textContent = "My Orders & Delivery Status";
+        btn.style.cssText =
+            "width:100%; padding:10px; border:1.5px solid #713B4B; border-radius:10px; " +
+            "background:#fff5f7; color:#713B4B; font-size:13px; font-weight:700; " +
+            "cursor:pointer; margin-bottom:8px;";
+
+        const buttons = card.querySelectorAll("button");
+        const lastBtn = buttons[buttons.length - 1];
+        if (lastBtn) {
+            card.insertBefore(btn, lastBtn);
+        } else {
+            card.appendChild(btn);
+        }
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", injectBtn);
+    } else {
+        injectBtn();
+    }
+})();
+
+function getStoredZentroOrders() {
+    try {
+        return JSON.parse(localStorage.getItem("zentroOrders") || "[]");
+    } catch (e) {
+        return [];
+    }
+}
+
+function recordZentroOrder(payload) {
+    try {
+        const itemsCopy =
+            typeof cart !== "undefined" && Array.isArray(cart) && cart.length
+                ? cart.map(function (c) {
+                      return { name: c.name, price: c.price, qty: c.qty };
+                  })
+                : [];
+        const total = itemsCopy.reduce(function (sum, item) {
+            return sum + Number(item.price || 0) * Number(item.qty || 1);
+        }, 0);
+
+        const order = {
+            id: "ZNT-" + String(Date.now()).slice(-6),
+            createdAt: Date.now(),
+            items: itemsCopy,
+            total: total,
+            address: payload.Address || payload.address || "",
+            pin: payload.Pincode || payload.pincode || payload.pin || "",
+            payMode: payload.Payment_Mode || payload.payMode || "COD"
+        };
+
+        const list = getStoredZentroOrders();
+        list.unshift(order);
+        localStorage.setItem("zentroOrders", JSON.stringify(list.slice(0, 15)));
+    } catch (e) {}
+}
+
+(function hookOrderSubmissions() {
+    if (window._zentroOrderFetchHooked || typeof window.fetch !== "function") return;
+    window._zentroOrderFetchHooked = true;
+    const origFetch = window.fetch.bind(window);
+
+    window.fetch = function (input, init) {
+        try {
+            const url = typeof input === "string" ? input : (input && input.url) || "";
+            if (url.indexOf("web3forms") !== -1 && init && typeof init.body === "string") {
+                const data = JSON.parse(init.body);
+                const subj = String(data.subject || "");
+                if (subj.indexOf("New Zentro Login") === -1) {
+                    recordZentroOrder(data);
+                }
+            }
+        } catch (e) {}
+        return origFetch(input, init);
+    };
+})();
+
+function getEstimatedOrderProgress(createdAt) {
+    const mins = Math.max(0, Math.floor((Date.now() - createdAt) / 60000));
+    const etaLeft = Math.max(5, 35 - mins);
+    if (mins < 2) {
+        return { step: 1, label: "Order Placed (Confirmation pending)", eta: "Lagbhag " + etaLeft + " min me delivery" };
+    }
+    if (mins < 12) {
+        return { step: 2, label: "Order Confirmed & Packing", eta: "Lagbhag " + etaLeft + " min me delivery" };
+    }
+    if (mins < 35) {
+        return { step: 3, label: "Out for Delivery", eta: "Lagbhag " + etaLeft + " min me pahunch jayega" };
+    }
+    return { step: 4, label: "Expected Delivered", eta: "Delivery samay poora ho chuka hai" };
+}
+
+function openZentroOrders() {
+    if (typeof closeZentroProfile === "function") {
+        closeZentroProfile();
+    }
+    const container = document.getElementById("zentroOrdersList");
+    const orders = getStoredZentroOrders();
+
+    if (!orders.length) {
+        container.innerHTML =
+            '<p style="text-align:center; color:#6b7280; font-size:14px; padding:18px 0;">Abhi tak koi order nahi mila. Order confirm karte hi yahan saari detail aur delivery status dikhega.</p>';
+    } else {
+        container.innerHTML = orders
+            .map(function (order) {
+                const prog = getEstimatedOrderProgress(order.createdAt);
+                const itemsHtml = order.items.length
+                    ? order.items
+                          .map(function (it) {
+                              return (
+                                  '<div style="display:flex; justify-content:space-between; font-size:13px; margin:3px 0;">' +
+                                  "<span>" + it.name + " × " + it.qty + "</span>" +
+                                  "<strong>₹" + it.price * it.qty + "</strong>" +
+                                  "</div>"
+                              );
+                          })
+                          .join("")
+                    : '<div style="font-size:13px; color:#6b7280;">Order details saved</div>';
+
+                const steps = ["Placed", "Confirmed", "On the way", "Delivered"]
+                    .map(function (name, i) {
+                        const active = i + 1 <= prog.step;
+                        return (
+                            '<span style="flex:1; text-align:center; font-size:10px; font-weight:700; padding:5px 2px; border-radius:6px; ' +
+                            "background:" + (active ? "#713B4B" : "#f3f4f6") + "; " +
+                            "color:" + (active ? "#ffffff" : "#9ca3af") + ';">' +
+                            name +
+                            "</span>"
+                        );
+                    })
+                    .join("");
+
+                const areaQuery = encodeURIComponent(
+                    ((order.address || "") + " " + (order.pin || "Bihar") + " India").trim()
+                );
+                const mapSrc = "https://" + "maps." + "google" + ".com/maps?q=" + areaQuery + "&z=14&output=embed";
+
+                return (
+                    '<div style="border:1px solid #e5e7eb; border-radius:14px; padding:12px; margin-bottom:12px; background:#fafafa;">' +
+                    '<div style="display:flex; justify-content:space-between; font-size:12px; color:#6b7280; margin-bottom:6px;">' +
+                    '<strong style="color:#111827;">' + order.id + "</strong>" +
+                    "<span>" + new Date(order.createdAt).toLocaleString("en-IN") + "</span>" +
+                    "</div>" +
+                    '<div style="display:flex; gap:4px; margin-bottom:8px;">' + steps + "</div>" +
+                    '<div style="font-size:12px; font-weight:700; color:#713B4B;">' + prog.label + "</div>" +
+                    '<div style="font-size:12px; color:#374151; margin-bottom:8px;">Estimated time: ' + prog.eta + "</div>" +
+                    '<div style="border-top:1px dashed #d1d5db; border-bottom:1px dashed #d1d5db; padding:6px 0; margin-bottom:8px;">' +
+                    itemsHtml +
+                    '<div style="display:flex; justify-content:space-between; font-size:13px; margin-top:6px; color:#111827;">' +
+                    "<strong>Total (" + order.payMode + ")</strong><strong>₹" + order.total + "</strong>" +
+                    "</div></div>" +
+                    '<iframe title="Delivery Area Map" src="' + mapSrc + '" style="width:100%; height:135px; border:0; border-radius:10px;" loading="lazy"></iframe>' +
+                    "</div>"
+                );
+            })
+            .join("");
+    }
+
+    document.getElementById("zentroOrdersModal").style.display = "flex";
+}
+
+function closeZentroOrders() {
+    document.getElementById("zentroOrdersModal").style.display = "none";
+}
 
 
 
