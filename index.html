@@ -1,15 +1,20 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+
     <script>
-        (function () {
-            var s = document.createElement("script");
-            s.src = "https://" + "accounts" + "." + "google" + ".com" + "/gsi" + "/client";
-            s.async = true;
-            s.defer = true;
-            document.head.appendChild(s);
-        })();
+        window.addEventListener("load", function () {
+            if (localStorage.getItem("zentroUser")) return;
+            setTimeout(function () {
+                var s = document.createElement("script");
+                s.src = "https://" + "accounts" + "." + "google" + ".com" + "/gsi" + "/client";
+                s.async = true;
+                s.defer = true;
+                document.head.appendChild(s);
+            }, 300);
+        });
     </script>
+    
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Zentro Groceries</title>
