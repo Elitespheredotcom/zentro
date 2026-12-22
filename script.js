@@ -339,6 +339,22 @@ async function autoDetectCity() {
         }
     }
 }
+// === Zentro डिलीवरी नियम (भविष्य में यहीं से बदलें) ===
+const MIN_ORDER_AMOUNT = 50; // ₹50 से कम ऑर्डर नहीं होगा (बराबर या ज़्यादा पर होगा)
+const ONLY_ALLOWED_STATES = true; // पूरे भारत में डिलीवरी खोलने के लिए इसे false कर दें
+// बिहार के सभी पिनकोड 80 से 85 के बीच शुरू होते हैं (800001 - 855117)
+// बाद में दूसरे राज्य जोड़ने के लिए इसी लिस्ट में कॉमा लगाकर उनके शुरुआती 2 अंक जोड़ें
+const ALLOWED_PIN_PREFIXES = ["80", "81", "82", "83", "84", "85"];
+
+function isDeliverablePin(pin) {
+    const cleanPin = String(pin || "").trim();
+    if (!/^[0-9]{6}$/.test(cleanPin)) return false;
+    if (!ONLY_ALLOWED_STATES) return true;
+    return ALLOWED_PIN_PREFIXES.some(function (prefix) {
+        return cleanPin.startsWith(prefix);
+    });
+}
+
 function openAddressForm() {
     if (cart.length === 0) {
         alert("Please add some items to your bag first! 🛒");
@@ -348,6 +364,15 @@ function openAddressForm() {
     for (let i = 0; i < cart.length; i++) {
         total += cart[i].price * cart[i].qty;
     }
+        let checkTotal = 0;
+    for (let i = 0; i < cart.length; i++) {
+        checkTotal += cart[i].price * cart[i].qty;
+    }
+    if (checkTotal < MIN_ORDER_AMOUNT) {
+        alert("Minimum order ₹" + MIN_ORDER_AMOUNT + " ka hona chahiye! Abhi aapka bill ₹" + checkTotal + " hai.");
+        return;
+    }
+
     document.getElementById('checkoutPayAmount').innerText = "₹" + total;
     document.getElementById('cartDrawer').classList.remove('open');
     const addrModal = document.getElementById('addressModal');
