@@ -1001,7 +1001,7 @@ function closeZentroOrders() {
         };
         btn.style.cssText =
             "position:fixed !important; top:16px !important; right:12px !important; " +
-            "z-index:9995 !important; width:38px !important; height:38px !important; " +
+            "z-index:20 !important; width:38px !important; height:38px !important; " +
             "border-radius:50% !important; border:1px solid rgba(255,255,255,0.55) !important; " +
             "background:#713B4B !important; color:#ffffff !important; font-size:18px !important; " +
             "display:inline-flex !important; align-items:center !important; justify-content:center !important; " +
